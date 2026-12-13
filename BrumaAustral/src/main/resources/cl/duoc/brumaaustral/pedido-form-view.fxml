@@ -1,4 +1,4 @@
-<?xml version="1.0" endcoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 
-<AnchorPane prefHeight="670.0" prefWidth="600.0" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.brumaaustral.controller.MainController.PedidoFormController">
+<AnchorPane prefHeight="670.0" prefWidth="600.0" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.brumaaustral.controller.PedidoFormController">
     <children>
         <Label fx:id="lblTitulo" layoutX="25.0" layoutY="15.0" styleClass="titulo" text="Nuevo pedido" />
 

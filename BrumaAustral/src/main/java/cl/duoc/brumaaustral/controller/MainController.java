@@ -1,5 +1,6 @@
 package cl.duoc.brumaaustral.controller;
 
+import cl.duoc.brumaaustral.BrumaApplication;
 import cl.duoc.brumaaustral.model.Cliente;
 import cl.duoc.brumaaustral.model.Pedido;
 import javafx.beans.property.SimpleStringProperty;
@@ -7,8 +8,15 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class MainController {
     @FXML
@@ -21,7 +29,7 @@ public class MainController {
     private TableColumn<Pedido, String> colCodigo;
 
     @FXML
-    private TableColumn<Pedido, String> ColTipo;
+    private TableColumn<Pedido, String> colTipo;
 
     @FXML
     private TableColumn<Pedido, String> colVariedad;
@@ -30,7 +38,7 @@ public class MainController {
     private TableColumn<Pedido, String> colCliente;
 
     @FXML
-    private TableColumn<Pedido, String> ColEstado;
+    private TableColumn<Pedido, String> colEstado;
 
     @FXML
     private TableColumn<Pedido, String> colPrecio;
@@ -47,7 +55,7 @@ public class MainController {
     @FXML
     private Button btnEtiqueta;
 
-    private final ObservableList<Pedido> pedidoVisibles = FXCollections.observableArrayList();
+    private final ObservableList<Pedido> pedidosVisibles = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -89,6 +97,7 @@ public class MainController {
 
     @FXML
     void handleNuevo(ActionEvent event) {
+        this.abrirFormulario(null);
     }
 
     @FXML
@@ -103,7 +112,29 @@ public class MainController {
     void handleVerEtiqueta(ActionEvent event) {
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+    private Pedido abrirFormulario(Pedido pedidoAEditar) {
+        try {
+            FXMLLoader loader = new FXMLLoader(BrumaApplication.class.getResource("pedido-form-view.fxml"));
+            Parent raiz = loader.load();
+
+            PedidoFormController formulario = loader.getController();
+
+            Stage ventana = new Stage();
+            ventana.setTitle(pedidoAEditar == null ? "Nuevo pedido" : "Editar pedido");
+            ventana.setScene(new Scene(raiz));
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setResizable(false);
+            ventana.showAndWait();
+
+            return formulario.getPedidoGuardado();
+        } catch (IOException e) {
+            this.mostrarAlerta(Alert.AlertType.ERROR, "Formulario de pedido",
+                    "No se pudo abrir el formulario.\nDetalle: " + e.getMessage());
+            return null;
+        }
+    }
+
+            private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo);
         alerta.setTitle(titulo);
         alerta.setHeaderText(null);
