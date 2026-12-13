@@ -33,7 +33,7 @@ public class Cliente {
             }
         }
         char verificador = rutLimpio.charAt(rutLimpio.length() - 1);
-        if (!Character.isDigit(verificador) && verificador != 'k') {
+        if (!Character.isDigit(verificador) && verificador != 'K') {
             throw new IllegalArgumentException("El digito verificador del rut debe ser numero o la letra k.");
         }
         this.rut = rutLimpio;
