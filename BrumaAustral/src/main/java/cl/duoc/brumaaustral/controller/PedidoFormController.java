@@ -246,7 +246,7 @@ public class PedidoFormController {
     private int leerEntero(TextField campo, String nombreCampo) {
         String texto = campo.getText().trim();
         if (texto.isEmpty()) {
-            throw new IllegalArgumentException("El campo " + nombreCampo + "es obligatorio.");
+            throw new IllegalArgumentException("El campo " + nombreCampo + " es obligatorio.");
         }
         try {
             return Integer.parseInt(texto);

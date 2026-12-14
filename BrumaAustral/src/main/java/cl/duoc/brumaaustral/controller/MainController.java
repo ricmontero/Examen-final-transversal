@@ -127,8 +127,8 @@ public class MainController {
         if (guardado != null) {
             this.filtrarTabla();
             this.tablaPedidos.getSelectionModel().select(guardado);
-            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Registro de pedido ",
-                    "Pedido" + guardado.getCodigo() + " registrado correctamente.");
+            this.mostrarAlerta(Alert.AlertType.INFORMATION,"Registro de pedido ",
+                    "Pedido " + guardado.getCodigo() + " registrado correctamente.");
         }
     }
 
