@@ -104,7 +104,7 @@ public class PedidoFormController {
         this.pedidoEditado = pedido;
         this.cmbCliente.getItems().setAll(repository.listarClientes());
 
-        if (pedido = null) {
+        if (pedido == null) {
             this.lblTitulo.setText("Nuevo pedido");
         } else {
             this.lblTitulo.setText("Editar pedido" + pedido.getCodigo());
@@ -186,7 +186,7 @@ public class PedidoFormController {
         try {
             boolean clienteNuevo = this.chkClienteNuevo.isSelected();
             Cliente cliente = this.obtenerCliente();
-            Pedido pedido = this.construirPedido(Cliente);
+            Pedido pedido = this.construirPedido(cliente);
 
             if (this.pedidoEditado == null) {
                 this.repository.registrarPedido(pedido, clienteNuevo);
@@ -210,7 +210,7 @@ public class PedidoFormController {
         this.cerrarVentana();
     }
 
-    private Cliente ObtenerCliente() {
+    private Cliente obtenerCliente() {
         if (this.chkClienteNuevo.isSelected()) {
             return new Cliente(this.txtRut.getText(), this.txtNombre.getText(),
                     this.txtTelefono.getText(), this.txtCorreo.getText());
@@ -251,7 +251,7 @@ public class PedidoFormController {
         try {
             return Integer.parseInt(texto);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("El campo" + nombreCampo + "debe ser un numero entero (sin puntos ni letras).");
+            throw new IllegalArgumentException(" El campo " + nombreCampo + " debe ser un numero entero (sin puntos ni letras). ");
         }
     }
 
