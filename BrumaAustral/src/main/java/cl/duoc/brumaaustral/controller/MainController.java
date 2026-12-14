@@ -128,7 +128,7 @@ public class MainController {
             this.filtrarTabla();
             this.tablaPedidos.getSelectionModel().select(guardado);
             this.mostrarAlerta(Alert.AlertType.INFORMATION, "Registro de pedido",
-                    "Pedido" + guardado.getCodigo() + " registrado correctamente.";
+                    "Pedido" + guardado.getCodigo() + " registrado correctamente.");
         }
     }
 
@@ -143,17 +143,48 @@ public class MainController {
         if (guardado !=null) {
             this.filtrarTabla();
             this.tablaPedidos.getSelectionModel().select(guardado);
-            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Editar pedido"
+            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Editar pedido",
                     "Pedido" + guardado.getCodigo() + " actualizado correctamente.");
         }
     }
 
     @FXML
     void handleEliminar(ActionEvent event) {
-    }
+        Pedido seleccionado = this.tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            this.mostrarAlerta(Alert.AlertType.WARNING, "Eliminar pedido", "Seleccione un pedido de la tabla para eliminarlo.");
+            return;
+        }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Eliminar pedido");
+        confirmacion.setHeaderText("¿Desea eliminar el pedido " + seleccionado.getCodigo() + "?");
+        confirmacion.setContentText("Cliente" + seleccionado.getCliente().getNombreCompleto()
+                + "\nEsta acción no se puede deshacer.");
+        confirmacion.showAndWait();
+
+        if (confirmacion.getResult() == ButtonType.OK) {
+            try {
+                this.repository.eliminarPedido(seleccionado);
+                this.filtrarTabla();
+                this.mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminar pedido",
+                        "Pedido" + seleccionado.getCodigo() + " eliminado.");
+            } catch (SQLException e) {
+                this.mostrarAlerta(Alert.AlertType.ERROR, "Eliminar pedido",
+                        "No se pudo eliminar el pedido.\nDetalle: " + e.getMessage());
+            }
+        }
+     }
 
     @FXML
     void handleVerEtiqueta(ActionEvent event) {
+        Pedido seleccionado = this.tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            this.mostrarAlerta(Alert.AlertType.WARNING, "Etiqueta", "Seleccione un pedido de la tabla");
+            return;
+        }
+        String etiqueta = seleccionado.generarEtiqueta().replace(" | ", "\n");
+        this.mostrarAlerta(Alert.AlertType.INFORMATION, "Etiqueta de empaque",
+                etiqueta + "\nPrecio total: $" + seleccionado.calcularPrecio());
     }
 
     private Pedido abrirFormulario(Pedido pedidoAEditar) {
