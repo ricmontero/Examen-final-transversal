@@ -3,6 +3,7 @@ package cl.duoc.brumaaustral.controller;
 import cl.duoc.brumaaustral.BrumaApplication;
 import cl.duoc.brumaaustral.model.Cliente;
 import cl.duoc.brumaaustral.model.Pedido;
+import cl.duoc.brumaaustral.repository.PedidoRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,6 +18,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class MainController {
     @FXML
@@ -57,6 +59,8 @@ public class MainController {
 
     private final ObservableList<Pedido> pedidosVisibles = FXCollections.observableArrayList();
 
+    private PedidoRepository repository;
+
     @FXML
     public void initialize() {
         this.colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
@@ -85,9 +89,30 @@ public class MainController {
             this.actualizarBotones(seleccionado);
         });
 
+        this.txtBuscar.textProperty().addListener((obs, textoAnterior, textoNuevo) -> {
+            this.filtrarTabla();
+        });
+
         this.txtBuscar.requestFocus();
     }
 
+    public void setRepository(PedidoRepository repository) {
+        this.repository = repository;
+        try {
+            this.repository.cargarDatos();
+        } catch (SQLException e) {
+            this.mostrarAlerta(Alert.AlertType.ERROR, "Conexion a la base de datos",
+                    "No se pudieron cargar los pedidos. Revise que MySQL este encendido y que exista"
+                    + "la base de datos bruma_austral_db.\nDetalle " + e.getMessage());
+        }
+        this.filtrarTabla();
+    }
+    private void filtrarTabla() {
+        if (this.repository != null) {
+
+            this.pedidosVisibles.setAll(this.repository.buscarPedidos(this.txtBuscar.getText()));
+        }
+    }
     private void actualizarBotones(Pedido seleccionado) {
         boolean haySeleccion = (seleccionado != null);
         this.btnEditar.setDisable(!haySeleccion);
