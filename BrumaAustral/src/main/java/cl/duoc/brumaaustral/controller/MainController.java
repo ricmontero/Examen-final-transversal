@@ -134,6 +134,18 @@ public class MainController {
 
     @FXML
     void handleEditar(ActionEvent event) {
+        Pedido seleccionado = this.tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            this.mostrarAlerta(Alert.AlertType.WARNING, "Editar pedido", "Seleccione un pedido de la tabla para editarlo.");
+            return;
+        }
+        Pedido guardado = this.abrirFormulario(seleccionado);
+        if (guardado !=null) {
+            this.filtrarTabla();
+            this.tablaPedidos.getSelectionModel().select(guardado);
+            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Editar pedido"
+                    "Pedido" + guardado.getCodigo() + " actualizado correctamente.");
+        }
     }
 
     @FXML
@@ -151,7 +163,7 @@ public class MainController {
 
             PedidoFormController formulario = loader.getController();
             formulario.inicializarDatos(this.repository, pedidoAEditar);
-            
+
             Stage ventana = new Stage();
             ventana.setTitle(pedidoAEditar == null ? "Nuevo pedido" : "Editar pedido");
             ventana.setScene(new Scene(raiz));

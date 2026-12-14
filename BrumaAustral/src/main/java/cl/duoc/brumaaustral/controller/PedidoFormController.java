@@ -106,11 +106,52 @@ public class PedidoFormController {
 
         if (pedido = null) {
             this.lblTitulo.setText("Nuevo pedido");
+        } else {
+            this.lblTitulo.setText("Editar pedido" + pedido.getCodigo());
+            this.cargarPedido(pedido);
         }
     }
 
     public Pedido getPedidoGuardado() {
         return this.pedidoGuardado;
+    }
+
+    private void cargarPedido(Pedido pedido) {
+        this.txtCodigo.setText(pedido.getCodigo());
+        this.txtCodigo.setEditable(false);
+        this.cmbTipo.setValue(pedido.getTipo());
+        this.cmbTipo.setDisable(true);
+        this.txtVariedad.setText(pedido.getVariedad());
+        this.cmbOrigen.setValue(pedido.getOrigen());
+        this.txtIntensidad.setText(String.valueOf(pedido.getIntensidad()));
+        this.cmbEstado.setValue(pedido.getEstado());
+        this.cmbEstado.setDisable(false);
+
+        if (pedido instanceof PedidoGrano) {
+            PedidoGrano grano = (PedidoGrano) pedido;
+            this.txtGramos.setText(String.valueOf(grano.getGramos()));
+            this.cmbTueste.setValue(grano.getTueste());
+        } else if (pedido instanceof PedidoMolido) {
+            PedidoMolido molido = (PedidoMolido) pedido;
+            this.txtBolsas.setText(String.valueOf(molido.getBolsas()));
+            this.cmbMolienda.setValue(molido.getMolienda());
+        } else if (pedido instanceof PedidoCapsulas) {
+            PedidoCapsulas capsulas = (PedidoCapsulas) pedido;
+            this.txtCajas.setText(String.valueOf(capsulas.getCajas()));
+            this.cmbCompatibilidad.setValue(capsulas.getCompatibilidad());
+        }
+
+        for (Cliente cliente : this.cmbCliente.getItems()) {
+            if (cliente.getRut().equals(pedido.getCliente().getRut())) {
+                this.cmbCliente.setValue(cliente);
+            }
+        }
+        this.chkClienteNuevo.setSelected(false);
+        this.chkClienteNuevo.setDisable(true);
+
+        this.handleCambioTipo();
+        this.handleClienteNuevo();
+        this.btnGuardar.setText("Guardar cambios");
     }
 
     @FXML
@@ -149,6 +190,9 @@ public class PedidoFormController {
 
             if (this.pedidoEditado == null) {
                 this.repository.registrarPedido(pedido, clienteNuevo);
+            } else {
+                pedido.setEstado(this.cmbEstado.getValue());
+                this.repository.actualizarPedido(pedido);
             }
             this.pedidoGuardado = pedido;
             this.cerrarVentana();
