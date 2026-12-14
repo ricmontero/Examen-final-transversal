@@ -200,7 +200,7 @@ public class PedidoFormController {
             this.mostrarAlerta(Alert.AlertType.WARNING, "Datos invalidos", e.getMessage());
         } catch (SQLException e) {
             this.mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos",
-                    "No se pudo guardar el pedidod..\nDetalle: " + e.getMessage());
+                    "No se pudo guardar el pedido.\nDetalle: " + e.getMessage());
         }
     }
 
@@ -246,12 +246,12 @@ public class PedidoFormController {
     private int leerEntero(TextField campo, String nombreCampo) {
         String texto = campo.getText().trim();
         if (texto.isEmpty()) {
-            throw new IllegalArgumentException("El campo" + nombreCampo + "es obligatorio.");
+            throw new IllegalArgumentException("El campo " + nombreCampo + "es obligatorio.");
         }
         try {
             return Integer.parseInt(texto);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(" El campo " + nombreCampo + " debe ser un numero entero (sin puntos ni letras). ");
+            throw new IllegalArgumentException("El campo " + nombreCampo + " debe ser un numero entero (sin puntos ni letras).");
         }
     }
 

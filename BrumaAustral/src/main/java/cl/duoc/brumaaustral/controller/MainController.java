@@ -102,8 +102,8 @@ public class MainController {
             this.repository.cargarDatos();
         } catch (SQLException e) {
             this.mostrarAlerta(Alert.AlertType.ERROR, "Conexion a la base de datos",
-                    "No se pudieron cargar los pedidos. Revise que MySQL este encendido y que exista"
-                    + "la base de datos bruma_austral_db.\nDetalle " + e.getMessage());
+                    "No se pudieron cargar los pedidos. Revise que MySQL este encendido y que exista "
+                    + "la base de datos bruma_austral_db.\nDetalle: " + e.getMessage());
         }
         this.filtrarTabla();
     }
@@ -127,7 +127,7 @@ public class MainController {
         if (guardado != null) {
             this.filtrarTabla();
             this.tablaPedidos.getSelectionModel().select(guardado);
-            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Registro de pedido",
+            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Registro de pedido ",
                     "Pedido" + guardado.getCodigo() + " registrado correctamente.");
         }
     }
@@ -144,7 +144,7 @@ public class MainController {
             this.filtrarTabla();
             this.tablaPedidos.getSelectionModel().select(guardado);
             this.mostrarAlerta(Alert.AlertType.INFORMATION, "Editar pedido",
-                    "Pedido" + guardado.getCodigo() + " actualizado correctamente.");
+                    "Pedido " + guardado.getCodigo() + " actualizado correctamente.");
         }
     }
 
@@ -158,7 +158,7 @@ public class MainController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar pedido");
         confirmacion.setHeaderText("¿Desea eliminar el pedido " + seleccionado.getCodigo() + "?");
-        confirmacion.setContentText("Cliente" + seleccionado.getCliente().getNombreCompleto()
+        confirmacion.setContentText("Cliente: " + seleccionado.getCliente().getNombreCompleto()
                 + "\nEsta acción no se puede deshacer.");
         confirmacion.showAndWait();
 
@@ -167,7 +167,7 @@ public class MainController {
                 this.repository.eliminarPedido(seleccionado);
                 this.filtrarTabla();
                 this.mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminar pedido",
-                        "Pedido" + seleccionado.getCodigo() + " eliminado.");
+                        "Pedido " + seleccionado.getCodigo() + " eliminado.");
             } catch (SQLException e) {
                 this.mostrarAlerta(Alert.AlertType.ERROR, "Eliminar pedido",
                         "No se pudo eliminar el pedido.\nDetalle: " + e.getMessage());
