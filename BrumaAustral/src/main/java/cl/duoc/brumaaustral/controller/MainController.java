@@ -113,6 +113,7 @@ public class MainController {
             this.pedidosVisibles.setAll(this.repository.buscarPedidos(this.txtBuscar.getText()));
         }
     }
+
     private void actualizarBotones(Pedido seleccionado) {
         boolean haySeleccion = (seleccionado != null);
         this.btnEditar.setDisable(!haySeleccion);
@@ -122,7 +123,13 @@ public class MainController {
 
     @FXML
     void handleNuevo(ActionEvent event) {
-        this.abrirFormulario(null);
+        Pedido guardado = this.abrirFormulario(null);
+        if (guardado != null) {
+            this.filtrarTabla();
+            this.tablaPedidos.getSelectionModel().select(guardado);
+            this.mostrarAlerta(Alert.AlertType.INFORMATION, "Registro de pedido",
+                    "Pedido" + guardado.getCodigo() + " registrado correctamente.";
+        }
     }
 
     @FXML
@@ -143,7 +150,8 @@ public class MainController {
             Parent raiz = loader.load();
 
             PedidoFormController formulario = loader.getController();
-
+            formulario.inicializarDatos(this.repository, pedidoAEditar);
+            
             Stage ventana = new Stage();
             ventana.setTitle(pedidoAEditar == null ? "Nuevo pedido" : "Editar pedido");
             ventana.setScene(new Scene(raiz));

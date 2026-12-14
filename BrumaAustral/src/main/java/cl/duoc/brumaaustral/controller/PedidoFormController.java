@@ -5,10 +5,13 @@ import cl.duoc.brumaaustral.model.Pedido;
 import cl.duoc.brumaaustral.model.PedidoCapsulas;
 import cl.duoc.brumaaustral.model.PedidoGrano;
 import cl.duoc.brumaaustral.model.PedidoMolido;
+import cl.duoc.brumaaustral.repository.PedidoRepository;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+
+import java.sql.SQLException;
 
 public class PedidoFormController {
     @FXML
@@ -74,6 +77,8 @@ public class PedidoFormController {
     @FXML
     private Button btnCancelar;
 
+    private PedidoRepository repository;
+    private Pedido pedidoEditado;
     private Pedido pedidoGuardado;
 
     @FXML
@@ -92,6 +97,16 @@ public class PedidoFormController {
 
         this.handleCambioTipo();
         this.handleClienteNuevo();
+    }
+
+    public void inicializarDatos(PedidoRepository repository, Pedido pedido) {
+        this.repository = repository;
+        this.pedidoEditado = pedido;
+        this.cmbCliente.getItems().setAll(repository.listarClientes());
+
+        if (pedido = null) {
+            this.lblTitulo.setText("Nuevo pedido");
+        }
     }
 
     public Pedido getPedidoGuardado() {
@@ -127,12 +142,73 @@ public class PedidoFormController {
 
     @FXML
     void handleGuardar(ActionEvent event) {
+        try {
+            boolean clienteNuevo = this.chkClienteNuevo.isSelected();
+            Cliente cliente = this.obtenerCliente();
+            Pedido pedido = this.construirPedido(Cliente);
+
+            if (this.pedidoEditado == null) {
+                this.repository.registrarPedido(pedido, clienteNuevo);
+            }
+            this.pedidoGuardado = pedido;
+            this.cerrarVentana();
+        } catch (IllegalArgumentException e) {
+            this.mostrarAlerta(Alert.AlertType.WARNING, "Datos invalidos", e.getMessage());
+        } catch (SQLException e) {
+            this.mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos",
+                    "No se pudo guardar el pedidod..\nDetalle: " + e.getMessage());
+        }
     }
 
     @FXML
     void handleCancelar(ActionEvent event) {
         this.pedidoGuardado = null;
         this.cerrarVentana();
+    }
+
+    private Cliente ObtenerCliente() {
+        if (this.chkClienteNuevo.isSelected()) {
+            return new Cliente(this.txtRut.getText(), this.txtNombre.getText(),
+                    this.txtTelefono.getText(), this.txtCorreo.getText());
+        }
+        Cliente seleccionado = this.cmbCliente.getValue();
+        if (seleccionado == null) {
+            throw new IllegalArgumentException("Seleccione un cliente registrado o marque \"Registrar cliente nuevo\".");
+        }
+        return seleccionado;
+    }
+
+    private Pedido construirPedido(Cliente cliente) {
+        String tipo = this.cmbTipo.getValue();
+        String codigo = this.txtCodigo.getText();
+        String variedad = this  .txtVariedad.getText();
+        String origen = this.cmbOrigen.getValue();
+        int intensidad = this.leerEntero(this.txtIntensidad, "Intensidad");
+
+        if ("Grano".equals(tipo)) {
+            int gramos = this.leerEntero(this.txtGramos, "Gramos");
+            return new PedidoGrano(codigo, variedad, origen, intensidad, cliente, gramos, this.cmbTueste.getValue());
+            } else if ("Molido".equals(tipo)) {
+                int bolsas = this.leerEntero(this.txtBolsas, "Bolsas");
+                return new PedidoMolido(codigo, variedad, origen, intensidad, cliente, bolsas, this.cmbMolienda.getValue());
+        } else if ("Cápsulas".equals(tipo)) {
+            int cajas = this.leerEntero(this.txtCajas, "Cajas");
+            return new PedidoCapsulas(codigo, variedad, origen, intensidad, cliente, cajas, this.cmbCompatibilidad.getValue());
+        } else {
+            throw new IllegalArgumentException("Seleccione el tipo de pedido.");
+        }
+    }
+
+    private int leerEntero(TextField campo, String nombreCampo) {
+        String texto = campo.getText().trim();
+        if (texto.isEmpty()) {
+            throw new IllegalArgumentException("El campo" + nombreCampo + "es obligatorio.");
+        }
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El campo" + nombreCampo + "debe ser un numero entero (sin puntos ni letras).");
+        }
     }
 
     private void cerrarVentana() {
